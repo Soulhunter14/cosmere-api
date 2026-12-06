@@ -66,6 +66,13 @@ public interface IWorldRules
     bool CaminoInvestidoLoCambiaElDirector { get; }
 
     /// <summary>
+    /// El dueño de la ficha elige su camino heroico y su camino inicial (6-12-2026): mientras sea <c>true</c> el bloqueo no-GM del
+    /// <c>PUT</c> no conserva <c>CaminoHeroico</c> ni <c>CaminoInicial</c>. Nacidos de la bruma: a nivel 0, mientras el jugador termina la
+    /// ficha (sesión 1); después, solo el director. Stormlight: nunca.
+    /// </summary>
+    bool JugadorEligeCaminos(CharacterEntity character);
+
+    /// <summary>
     /// Pasos de la creación guiada de personajes, en orden, como ids de campo de <c>CreacionGuiada</c> (<c>name</c>, <c>legado</c>,
     /// <c>ascendencia</c>, <c>legadoRespuestas:0</c>…). Vacía: el mundo no tiene creación guiada (Stormlight). Añadir un paso es una línea
     /// aquí y otra en <c>WorldConfig.creacion.pasos</c> del cliente.
@@ -91,7 +98,8 @@ public interface IWorldRules
     void ValidarIdentidad(IdentidadPersonaje id);
 
     /// <summary>
-    /// Bloqueo no-GM propio del mundo en el <c>PUT</c> (§5.2), tras el del núcleo (<c>Name</c> y <c>CaminoHeroico</c>):
+    /// Bloqueo no-GM propio del mundo en el <c>PUT</c> (§5.2), tras el del núcleo (<c>Name</c> y <c>CaminoHeroico</c>, este salvo
+    /// <see cref="JugadorEligeCaminos"/>):
     /// Stormlight conserva <c>CaminoRadiante</c>; Nacidos de la bruma, <c>CaminoMetal</c>, <c>CaminoInicial</c>,
     /// <c>Bendiciones</c>, <c>Clavos</c> (T49a) y la reinyección de poderes.
     /// </summary>

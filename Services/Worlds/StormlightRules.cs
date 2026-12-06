@@ -53,6 +53,8 @@ public sealed class StormlightRules : IWorldRules
 
     public bool CaminoInvestidoLoCambiaElDirector => true;
 
+    public bool JugadorEligeCaminos(CharacterEntity character) => false;
+
     /// <summary>Sin creación guiada: la ficha de Roshar se rellena como siempre.</summary>
     public IReadOnlyList<string> PasosCreacion => [];
 

@@ -53,6 +53,9 @@ public sealed class MistbornRules : IWorldRules
     /// <summary>Q6: por ahora solo el director cambia el camino de nacido del metal (el libro lo permitiría, L.128 / PDF 134).</summary>
     public bool CaminoInvestidoLoCambiaElDirector => true;
 
+    /// <summary>A nivel 0 (el nivel guardado, no el de la petición) el jugador termina su ficha y elige sus caminos.</summary>
+    public bool JugadorEligeCaminos(CharacterEntity character) => character.Level == 0;
+
     /// <summary>Claves de <c>CreacionDatos</c> de los pasos de alomancia: «¿Quieres ser alomante?» (<c>si</c> | <c>no</c>) y «¿Qué tipo de brumoso?».</summary>
     private const string ClaveAlomante = "alomante";
     private const string ClaveAlomancia = "alomancia";
@@ -243,7 +246,8 @@ public sealed class MistbornRules : IWorldRules
 
     /// <summary>
     /// Bloqueo de un jugador no GM en el <c>PUT</c> (§5.2), tras el del núcleo (<c>Name</c>, <c>CaminoHeroico</c>):
-    /// <c>CaminoMetal</c> y <c>CaminoInicial</c> solo los cambia el director (Q6, Q7); la primera Bendición la fija el jugador y
+    /// <c>CaminoMetal</c> y <c>CaminoInicial</c> solo los cambia el director (Q6, Q7), salvo el inicial mientras
+    /// <see cref="JugadorEligeCaminos"/> (nivel 0, 6-12-2026); la primera Bendición la fija el jugador y
     /// cualquier otro cambio es del director (Q16; la segunda es una recompensa de rango 3, L.35 / PDF 41); un no-GM no añade ni
     /// quita poderes (clavos, aleación de lerasium y medallones son recompensas del DJ, L.288 / PDF 294): los guardados que falten
     /// en su lista (copia cacheada de Bolsa o Talentos) se reinyectan y de los existentes solo cambia <c>MetaId</c>. Los clavos
@@ -252,7 +256,7 @@ public sealed class MistbornRules : IWorldRules
     public void RestringirCambiosNoGm(UpdateCharacterRequest request, CharacterEntity character)
     {
         request.CaminoMetal = character.CaminoMetal;
-        request.CaminoInicial = character.CaminoInicial;
+        if (!JugadorEligeCaminos(character)) request.CaminoInicial = character.CaminoInicial;
         request.Clavos = null;
 
         if (character.Bendiciones.Count > 0) request.Bendiciones = null;

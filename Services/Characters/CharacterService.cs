@@ -118,7 +118,9 @@ public class CharacterService(CosmereContext db, IWorldRulesProvider reglas) : I
                 CreacionGuiada.ValidarCambios(request, character, world.PasosCreacion, campana.CreacionPaso, campana.CreacionCambiables);
             else
                 request.Name = character.Name;
-            request.CaminoHeroico = character.CaminoHeroico;
+            // El camino heroico es del director, salvo mientras el mundo deja que el jugador elija sus caminos (Mistborn, nivel 0)
+            if (!world.JugadorEligeCaminos(character))
+                request.CaminoHeroico = character.CaminoHeroico;
             world.RestringirCambiosNoGm(request, character);
             // Campaña iniciada: lo que se cerró al terminar la preparación ya no lo cambia un jugador (CierreCampana).
             if (campana.IniciadaEn is not null)
