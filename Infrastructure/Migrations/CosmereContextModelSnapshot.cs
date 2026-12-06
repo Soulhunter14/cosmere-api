@@ -1440,6 +1440,69 @@ namespace Infrastructure.Migrations
                     b.ToTable("SessionProposals");
                 });
 
+            modelBuilder.Entity("Messages.Database.Entities.SessionTranscriptLineEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CampaignId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Clave")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<DateTime>("CreadaEn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("En")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)")
+                        .HasDefaultValue("");
+
+                    b.Property<string>("Etiqueta")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasDefaultValue("");
+
+                    b.Property<string>("Quien")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasDefaultValue("");
+
+                    b.Property<string>("Texto")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CampaignId", "Clave")
+                        .IsUnique()
+                        .HasFilter("\"Clave\" IS NOT NULL");
+
+                    b.HasIndex("CampaignId", "Id");
+
+                    b.ToTable("SessionTranscriptLines");
+                });
+
             modelBuilder.Entity("Messages.Database.Entities.UserEntity", b =>
                 {
                     b.Property<long>("Id")
@@ -1815,6 +1878,17 @@ namespace Infrastructure.Migrations
                     b.Navigation("Campaign");
 
                     b.Navigation("PromotedSession");
+                });
+
+            modelBuilder.Entity("Messages.Database.Entities.SessionTranscriptLineEntity", b =>
+                {
+                    b.HasOne("Messages.Database.Entities.CampaignEntity", "Campaign")
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Campaign");
                 });
 
             modelBuilder.Entity("Messages.Database.Entities.CampaignEntity", b =>
