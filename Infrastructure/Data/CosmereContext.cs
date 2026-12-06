@@ -32,6 +32,7 @@ public class CosmereContext(DbContextOptions<CosmereContext> options) : DbContex
     public DbSet<GlobalNpcImageEntity> GlobalNpcImages { get; set; }
     public DbSet<EncyclopediaOriginalEntity> EncyclopediaOriginals { get; set; }
     public DbSet<CampaignImageEntity> CampaignImages { get; set; }
+    public DbSet<SessionTranscriptLineEntity> SessionTranscriptLines { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -348,6 +349,22 @@ public class CosmereContext(DbContextOptions<CosmereContext> options) : DbContex
             .HasForeignKey(i => i.CampaignId)
             .OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<CampaignImageEntity>().Property(i => i.Name).HasMaxLength(120);
+
+        // Transcripción (AddSessionTranscript): lines heard on the session's call and notes taken from them, read in order of
+        // their id and deleted with the campaign. A sender's key is unique per campaign, so a line sent twice is stored once.
+        modelBuilder.Entity<SessionTranscriptLineEntity>().HasIndex(l => new { l.CampaignId, l.Id });
+        modelBuilder.Entity<SessionTranscriptLineEntity>().HasIndex(l => new { l.CampaignId, l.Clave }).IsUnique().HasFilter("\"Clave\" IS NOT NULL");
+        modelBuilder.Entity<SessionTranscriptLineEntity>()
+            .HasOne(l => l.Campaign)
+            .WithMany()
+            .HasForeignKey(l => l.CampaignId)
+            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<SessionTranscriptLineEntity>().Property(l => l.Tipo).HasMaxLength(10);
+        modelBuilder.Entity<SessionTranscriptLineEntity>().Property(l => l.Quien).HasMaxLength(80).HasDefaultValue("");
+        modelBuilder.Entity<SessionTranscriptLineEntity>().Property(l => l.Etiqueta).HasMaxLength(40).HasDefaultValue("");
+        modelBuilder.Entity<SessionTranscriptLineEntity>().Property(l => l.Texto).HasMaxLength(4000);
+        modelBuilder.Entity<SessionTranscriptLineEntity>().Property(l => l.Estado).HasMaxLength(12).HasDefaultValue("");
+        modelBuilder.Entity<SessionTranscriptLineEntity>().Property(l => l.Clave).HasMaxLength(120);
 
         // Respuestas del personaje (AddSesionCreacionYRespuestas): el registro genérico de preguntas y respuestas de la creación guiada
         // y de las decisiones de la mesa, una fila por pregunta y personaje (clave única), borradas con él.

@@ -15,6 +15,7 @@ using Services.DiceRolls;
 using Services.GmScreen;
 using Services.LockedDays;
 using Services.Mesa;
+using Services.Transcripcion;
 using Services.Metas;
 using Services.Notes;
 using Services.Proposals;
@@ -42,6 +43,7 @@ public static class Bootstrap
         services.AddScoped<IDiceRollService, DiceRollService>();
         services.AddScoped<IGmScreenService, GmScreenService>();
         services.AddScoped<IMesaService, MesaService>();
+        services.AddScoped<ITranscripcionService, TranscripcionService>();
         services.AddScoped<ICreacionService, CreacionService>();
         services.AddScoped<IRespuestasService, RespuestasService>();
         services.AddScoped<IBookService, BookService>();
