@@ -247,7 +247,8 @@ public class CrewSheetService(CosmereContext db, IWorldRulesProvider reglas) : I
         var character = await PersonajeBloqueadoAsync(campaignId, request.CharacterId, esDirector, userId, "You can only take goods for your own character.");
         var row = await HojaBloqueadaAsync(campaignId, esDirector, userId);
 
-        // The lots as the web shows them (the same goods saved apart, joined): the lot taken out carries all their units
+        // The lots as the web shows them (the same goods saved apart, joined): the lot taken out carries all their units, and the units
+        // asked for (all of them by default) leave it
         var hoja = Hoja(row);
         var lotes = Almacen(hoja);
         hoja["almacen"] = new JsonArray(lotes.Cast<JsonNode?>().ToArray());
@@ -257,7 +258,10 @@ public class CrewSheetService(CosmereContext db, IWorldRulesProvider reglas) : I
         var nombre = (Cadena(lote["nombre"]) ?? "").Trim();
         if (nombre.Length == 0)
             throw new ArgumentException("The lot has no name.");
-        var cantidad = (int)Math.Clamp(Numero(lote["cantidad"]) ?? 1m, 1m, 999m);
+        var total = CantidadDe(lote);
+        var cantidad = request.Cantidad ?? total;
+        if (cantidad < 1 || cantidad > total)
+            throw new ArgumentException($"The quantity goes from 1 to {total}.");
 
         // Its units go to the list they belong to: the one they came from, or the one of their price-table item, or the gear
         var lista = ListaDelLote(lote);
@@ -266,9 +270,28 @@ public class CrewSheetService(CosmereContext db, IWorldRulesProvider reglas) : I
         AsignarLista(character, lista, inventario);
         character.UpdatedAt = DateTime.UtcNow;
 
-        lote["situacion"] = "retirada";
-        lote["precio"] = null;
-        lote["cerradaEn"] = DateTime.UtcNow.ToString("O");
+        var cerradaEn = DateTime.UtcNow.ToString("O");
+        if (cantidad == total)
+        {
+            lote["situacion"] = "retirada";
+            lote["precio"] = null;
+            lote["cerradaEn"] = cerradaEn;
+        }
+        else
+        {
+            // Part of it: the lot keeps the units left (its id, price and weeks on sale), and the units taken stay in the history as a
+            // closed lot of their own (sacarDelAlmacen in src/pages/banda/operaciones.ts does the same)
+            lote["cantidad"] = total - cantidad;
+            var salida = lote.DeepClone().AsObject();
+            var propio = request.LoteNuevoId?.Trim();
+            salida["id"] = propio is { Length: > 0 and <= 40 } && !lotes.Any(m => Cadena(m["id"]) == propio) ? propio : NuevoId();
+            salida["cantidad"] = cantidad;
+            salida["situacion"] = "retirada";
+            salida["precio"] = null;
+            salida["cerradaEn"] = cerradaEn;
+            // The lots already belong to hoja["almacen"] (a node has one parent): the new one is added to that array
+            ((JsonArray)hoja["almacen"]!).Add(salida);
+        }
         Anotar(hoja, autor, "almacen", Actor(character), motivo);
         return await GuardarAsync(row, hoja, tx, esDirector);
     }
